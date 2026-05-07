@@ -1,0 +1,64 @@
+name: Daily Check In
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: attendance-checkin
+  cancel-in-progress: false
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate required secrets
+        shell: bash
+        env:
+          EMAIL: ${{ secrets.EMAIL }}
+          PASSWORD: ${{ secrets.PASSWORD }}
+          GEO_LATITUDE: ${{ secrets.GEO_LATITUDE }}
+          GEO_LONGITUDE: ${{ secrets.GEO_LONGITUDE }}
+        run: |
+          test -n "$EMAIL" || { echo "Missing EMAIL secret"; exit 1; }
+          test -n "$PASSWORD" || { echo "Missing PASSWORD secret"; exit 1; }
+          test -n "$GEO_LATITUDE" || { echo "Missing GEO_LATITUDE secret"; exit 1; }
+          test -n "$GEO_LONGITUDE" || { echo "Missing GEO_LONGITUDE secret"; exit 1; }
+
+      - name: Run daily check in
+        env:
+          EMAIL: ${{ secrets.EMAIL }}
+          PASSWORD: ${{ secrets.PASSWORD }}
+          GEO_LATITUDE: ${{ secrets.GEO_LATITUDE }}
+          GEO_LONGITUDE: ${{ secrets.GEO_LONGITUDE }}
+          GEO_ACCURACY: ${{ secrets.GEO_ACCURACY }}
+          HEADLESS: "true"
+          DRY_RUN: "false"
+          ACTION: "checkin"
+        run: node checkin.js checkin
+
+      - name: Upload debug artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkin-debug-artifacts
+          path: artifacts/
+          if-no-files-found: ignore
