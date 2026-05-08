@@ -23,10 +23,11 @@ Puppeteer automation for the Entries attendance portal with GitHub Actions sched
 
 GitHub Actions cron uses UTC.
 
-- `checkin.yml`: `20 3 * * *` = `8:50 AM IST`
-- `checkout.yml`: `20 14 * * *` = `7:50 PM IST`
+- `checkin.yml`: `9:00 AM Asia/Kolkata`
+- `checkout.yml`: `8:00 PM Asia/Kolkata`
 
-This small buffer helps the attendance finish before `9:00 AM IST` and `8:00 PM IST`, because GitHub scheduled jobs can sometimes start a few minutes late.
+The workflows now use an explicit `Asia/Kolkata` timezone in GitHub Actions.
+GitHub can still delay scheduled jobs during platform load, so exact-to-the-minute execution is not guaranteed.
 
 ## GitHub secrets
 

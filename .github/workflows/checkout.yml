@@ -3,7 +3,8 @@ name: Daily Check Out
 on:
   workflow_dispatch:
   schedule:
-    - cron: "20 14 * * *"
+    - cron: "0 20 * * *"
+      timezone: "Asia/Kolkata"
 
 permissions:
   contents: read
